@@ -1,0 +1,134 @@
+blueprint:
+  name: Daily Heating/Cooling Curve Schedule
+  description: >-
+    Applies hourly target temperatures from a Daily Curve Card input_text helper to one or more thermostats on selected weekdays.
+  domain: automation
+  input:
+    curve_helper:
+      name: Input Text Helper
+      description: The Daily-Curve-Card helper storing your 24-hour curve.
+      selector:
+        entity:
+          filter:
+            - domain: input_text
+    active_days:
+      name: Active Days
+      description: Weekdays on which this curve should control the thermostats.
+      default:
+        - mon
+        - tue
+        - wed
+        - thu
+        - fri
+        - sat
+        - sun
+      selector:
+        select:
+          multiple: true
+          options:
+            - label: Monday
+              value: mon
+            - label: Tuesday
+              value: tue
+            - label: Wednesday
+              value: wed
+            - label: Thursday
+              value: thu
+            - label: Friday
+              value: fri
+            - label: Saturday
+              value: sat
+            - label: Sunday
+              value: sun
+    thermostats:
+      name: Thermostats
+      description: Select one or more radiator thermostats to control.
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: climate
+    temperature_step:
+      name: Temperature Step Size
+      description: Target temperature increment supported by your thermostat (for example, 0.5 or 1.0).
+      default: 0.5
+      selector:
+        number:
+          min: 0.1
+          max: 5.0
+          step: 0.1
+          mode: box
+    skip_off_thermostats:
+      name: Skip thermostats turned off
+      description: Leave a thermostat off if you manually switched it off.
+      default: true
+      selector:
+        boolean: {}
+
+mode: restart
+
+triggers:
+  - trigger: time_pattern
+    minutes: 0
+    seconds: 0
+  - trigger: state
+    entity_id: !input curve_helper
+    for:
+      seconds: 3
+  - trigger: homeassistant
+    event: start
+
+variables:
+  curve_helper_entity: !input curve_helper
+  thermostat_list: !input thermostats
+  temp_step: !input temperature_step
+  skip_off: !input skip_off_thermostats
+  target_temp: >-
+    {% set raw = states(curve_helper_entity) | string | trim %}
+    {% set step = temp_step | float(0.5) %}
+    {% set step = step if step > 0 else 0.5 %}
+    {% if raw.startswith('[') and raw.endswith(']') %}
+      {% set curve = raw | from_json %}
+      {% if curve is list and curve | length == 24 %}
+        {{ (((curve[now().hour] | float / step) | round(0)) * step) | round(2) }}
+      {% endif %}
+    {% endif %}
+
+conditions:
+  - condition: time
+    weekday: !input active_days
+  - condition: template
+    value_template: "{{ target_temp is number }}"
+
+actions:
+  - if:
+      - condition: template
+        value_template: "{{ target_temp is number }}"
+    then:
+      - repeat:
+          for_each: "{{ [thermostat_list] if thermostat_list is string else (thermostat_list or []) }}"
+          sequence:
+            - if:
+                - condition: template
+                  value_template: >-
+                    {{ not is_state(repeat.item, ['unavailable', 'unknown'])
+                       and (not skip_off or not is_state(repeat.item, 'off'))
+                       and (is_state(repeat.item, 'off')
+                            or state_attr(repeat.item, 'temperature') | float(-1) != target_temp | float) }}
+              then:
+                - if:
+                    - condition: template
+                      value_template: "{{ is_state(repeat.item, 'off') }}"
+                  then:
+                    - action: climate.set_temperature
+                      target:
+                        entity_id: "{{ repeat.item }}"
+                      data:
+                        temperature: "{{ target_temp }}"
+                        hvac_mode: heat
+                  else:
+                    - action: climate.set_temperature
+                      target:
+                        entity_id: "{{ repeat.item }}"
+                      data:
+                        temperature: "{{ target_temp }}"
