@@ -147,12 +147,8 @@ The easiest way to connect your Daily-Curve-Card helpers to real devices is with
 Note: HACS only installs and updates `daily-curve-card.js`. Blueprints are imported separately using the import button or link below. More blueprints for things like lighting brightness and fan speeds are planned for the future.
 
 ### Daily Heating/Cooling Curve Schedule
-(**daily_temperature_curve.yaml**)
 
 Applies hourly target temperatures from a Daily-Curve-Card `input_text` helper to one or more `climate` entities (such as radiator thermostats) on selected weekdays.
-
-[![Open your Home Assistant instance and show the blueprint import dialog with a specific blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMaxWelzig%2FDaily-Curve-Card%2Fblob%2Fmain%2Fblueprints%2Fdaily_temperature_curve.yaml)
-
 
 What it does:
 - Triggers at the start of every hour, 3 seconds after you finish dragging a point on the card, or when Home Assistant starts up.
@@ -162,18 +158,20 @@ What it does:
 
 How to import and set it up:
 
-1. Click the **Import Blueprint** button above, or go to **Settings > Automations & scenes > Blueprints > Import Blueprint** and paste this URL:
+1. Click the **Import Blueprint** button below, or go to **Settings > Automations & scenes > Blueprints > Import Blueprint** and paste this URL:
    ```text
    https://github.com/MaxWelzig/Daily-Curve-Card/blob/main/blueprints/daily_temperature_curve.yaml
    ```
-2. Open **Daily Heating/Cooling Curve Schedule** from your Blueprints list to create an automation:
+   [![Open your Home Assistant instance and show the blueprint import dialog with a specific blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMaxWelzig%2FDaily-Curve-Card%2Fblob%2Fmain%2Fblueprints%2Fdaily_temperature_curve.yaml)
+   
+3. Open **Daily Heating/Cooling Curve Schedule** from your Blueprints list to create an automation:
    - Input Text Helper: Select the `input_text` helper for this schedule.
-   - Active Days: Select the weekdays this helper should control (matching your card setup, such as Mon - Fri).
+   - Active Days: Select the weekdays this helper should control (matching your card setup, such as Monday - Friday).
    - Thermostats: Select one or more `climate` entities to control.
    - Temperature Step Size: Set the increment your thermostats support (default is `0.5`).
    - Skip thermostats turned off: Keep enabled if manually turned-off thermostats should stay off.
-3. Click **Save** and give the automation a clear name (for example, `Heating - Weekdays`).
-4. If you have a second helper for other days (such as Sat & Sun), create a second automation from the same blueprint with the weekend helper and days selected.
+4. Click **Save** and give the automation a clear name (for example, `Heating Curve - Monday to Friday`).
+5. If you have a second helper for other days (such as Saturday & Sunday), create a second automation from the same blueprint with the weekend helper and days selected.
 
 <!-- Screenshot: Blueprint configuration form in Home Assistant -->
 ![Daily Temperature Curve Blueprint](images/blueprint-temperature.png)
