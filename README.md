@@ -3,7 +3,7 @@
 A custom 24-hour curve editor card for Home Assistant dashboards. It lets you drag 24 individual hourly sliders (00:00 to 23:00) connected by a smooth curve to set daily schedules for heating, lighting, fans, or any other numeric target.
 
 <!-- Screenshot: Main card on the dashboard -->
-<img src="images/dashboard-card.png" alt="Dashboard Card" width="500">
+![Daily Curve Card on Dashboard](images/dashboard-card2.png)
 
 </br>
 
