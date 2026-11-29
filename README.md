@@ -14,7 +14,7 @@ A modern, Bubble-Card-friendly 24-hour curve editor for Home Assistant. Drag ind
 
 1. Open **HACS** in Home Assistant.
 2. Click the three-dot menu (top right) and select **Custom repositories**.
-3. Add `https://github.com/MaxWelzig/daily-curve-card` with category **Dashboard**.
+3. Add `https://github.com/MaxWelzig/Daily-Curve-Card` with category **Dashboard**.
 4. Search for **Daily Curve Card**, click **Download**, and refresh your browser.
 
 ## Setup
