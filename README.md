@@ -3,7 +3,9 @@
 A custom 24-hour curve editor card for Home Assistant dashboards. It lets you drag 24 individual hourly sliders (00:00 to 23:00) connected by a smooth curve to set daily schedules for heating, lighting, fans, or any other numeric target.
 
 <!-- Screenshot: Main card on the dashboard -->
-![Daily Curve Card on Dashboard](images/dashboard-card.png)
+<img src="images/dashboard-card.png" alt="Dashboard Card" width="500">
+
+</br>
 
 ## Features
 
@@ -14,6 +16,8 @@ A custom 24-hour curve editor card for Home Assistant dashboards. It lets you dr
 - Auto-saves on release: Changes write directly to the assigned `input_text` helper as soon as you let go of a slider.
 - Bubble Card friendly: Automatically picks up Bubble Card theme variables when present and blocks touch-swipe propagation so dragging a slider down inside a Bubble Card pop-up will not swipe the pop-up closed.
 - Responsive sizing: Works in Home Assistant Sections views, Masonry views, and pop-ups. On narrow mobile screens, odd hour labels hide automatically to prevent text overlap while keeping the current or active hour visible.
+
+</br>
 
 ## How It Works
 
@@ -28,6 +32,8 @@ Each schedule stores its 24 hourly values in a standard Home Assistant `input_te
 Because the values live in normal `input_text` helpers, they survive Home Assistant restarts automatically and can be read from Home Assistant templates, automations, or Node-RED.
 
 Important note about multiple schedules: Since Home Assistant's backend cannot read a dashboard card's configuration, the card only handles displaying and editing the right helper for each weekday. Your Home Assistant automation or Node-RED flow needs to match the same weekday grouping (examples are included below).
+
+</br>
 
 ## Installation
 
@@ -44,6 +50,8 @@ Important note about multiple schedules: Since Home Assistant's backend cannot r
 6. Hard-refresh your browser (`Ctrl+Shift+R` on Windows/Linux, `Cmd+Shift+R` on macOS). If you use the Home Assistant mobile app, reset the frontend cache under **Settings > Companion App > Debugging > Reset frontend cache**.
 
 HACS automatically downloads the file to `/config/www/community/Daily-Curve-Card/daily-curve-card.js` and registers `/hacsfiles/Daily-Curve-Card/daily-curve-card.js` as a dashboard resource.
+
+</br>
 
 ## Setup
 
@@ -62,17 +70,19 @@ Create one `input_text` helper for each distinct schedule you want (for example,
 
 1. Open your dashboard in edit mode, click **+ Add Card**, and search for **Daily Curve Card**.
 2. In the visual editor:
-   - **Title:** Optional card title displayed at the top left. Leave blank to hide.
-   - **Schedules:** Select your `input_text` helper for Schedule 1 and pick its weekdays (`Mon` through `Sun`). Click **+ Add Schedule** to add another helper for other days. Clicking a day that is already assigned to another schedule moves it automatically so no day can be assigned twice.
-   - **Preview:** Click any assigned day (`Mon` through `Sun`) to inspect or edit that day's curve in the preview card on the right without changing what appears on your live dashboard. Today is marked with a small dot. Unassigned days are greyed out.
-   - **Scale & Appearance:** Set your `min`, `max`, `step`, `unit`, optional `accent_color`, and display toggles.
-3. Click **Save**. If a helper is brand new and empty, the card displays a default starter curve with a `Drag any point to save` badge. Dragging any point saves all 24 values into the helper.
+   - Title: Optional card title displayed at the top left. Leave blank to hide.
+   - Schedules: Select your `input_text` helper for Schedule 1 and pick its weekdays (`Mon` through `Sun`). Click **+ Add Schedule** to add another helper for other days. Clicking a day that is already assigned to another schedule moves it automatically so no day can be assigned twice.
+   - Preview: Click any assigned day (`Mon` through `Sun`) to inspect or edit that day's curve in the preview card on the right without changing what appears on your live dashboard. Today is marked with a small dot. Unassigned days are greyed out.
+   - Scale & Appearance: Set your `min`, `max`, `step`, `unit`, optional `accent_color`, and display toggles.
+3. Click Save. If a helper is brand new and empty, the card displays a default starter curve with a `Drag any point to save` badge. Dragging any point saves all 24 values into the helper.
 
 <!-- Screenshot: Visual editor showing schedules and preview selector -->
 ![Visual Card Editor](images/card-editor.png)
 
 <!-- Screenshot: Previewing another day in the editor or dragging a point with tooltip -->
 ![Dragging Tooltip and Day Preview](images/drag-tooltip.png)
+
+</br>
 
 ## Configuration Reference
 
@@ -128,13 +138,15 @@ When setting `accent_color`, you can type any valid CSS color or one of these bu
 
 `primary`, `accent`, `red`, `pink`, `purple`, `deep-purple`, `indigo`, `blue`, `light-blue`, `cyan`, `teal`, `green`, `light-green`, `lime`, `yellow`, `amber`, `orange`, `deep-orange`, `brown`, `grey`, `blue-grey`
 
+</br>
+
 ## Reading Values in Automations
 
 ### Home Assistant: Template Sensor
 
 Creating a template sensor gives you a clean numeric entity for the current target temperature, which you can display on other cards or use as a trigger in automations.
 
-**Single schedule (same curve every day):**
+Single schedule (same curve every day):
 
 ```yaml
 template:
@@ -152,7 +164,7 @@ template:
           {% endif %}
 ```
 
-**Weekday vs. Weekend schedules:**
+Weekday vs. Weekend schedules:
 
 In Jinja2, `now().weekday()` returns `0` for Monday through `6` for Sunday (so `5` is Saturday and `6` is Sunday).
 
@@ -201,7 +213,7 @@ automation:
 
 If you drive your heating from Node-RED, trigger your flow every hour (with an Inject node or Cron-Plus) and on state changes of your `input_text` helpers, then parse the active hour in a Function node.
 
-**Single schedule (helper state in `msg.payload`):**
+Single schedule (helper state in `msg.payload`):
 
 ```javascript
 const curve = JSON.parse(msg.payload);
@@ -210,7 +222,7 @@ msg.payload = curve[hour];
 return msg;
 ```
 
-**Weekday vs. Weekend schedules (reading directly from Home Assistant global context):**
+Weekday vs. Weekend schedules (reading directly from Home Assistant global context):
 
 ```javascript
 const states = global.get("homeassistant").homeAssistant.states;
@@ -234,33 +246,34 @@ return msg;
 
 *(Make sure your Node-RED container timezone matches Home Assistant's timezone so `new Date().getHours()` and `getDay()` stay aligned.)*
 
+</br>
+
 ## Theming & Bubble Card Integration
 
 The card reads these CSS variables in order of priority, so it blends into Bubble Card layouts and standard Home Assistant themes without extra configuration:
 
-- **Background:** `--bubble-main-background-color`, then `--ha-card-background`, then `--card-background-color`
-- **Border radius:** `--bubble-border-radius`, then `--ha-card-border-radius` (fallback `28px`)
-- **Accent color:** `accent_color` option, then `--bubble-accent-color`, then `--primary-color`
-- **Shadow:** `--bubble-box-shadow`, then `--ha-card-box-shadow`
+- Background: `--bubble-main-background-color`, then `--ha-card-background`, then `--card-background-color`
+- Border radius: `--bubble-border-radius`, then `--ha-card-border-radius` (fallback `28px`)
+- Accent color: `accent_color` option, then `--bubble-accent-color`, then `--primary-color`
+- Shadow: `--bubble-box-shadow`, then `--ha-card-box-shadow`
 
 <!-- Screenshot: Card inside a Bubble Card pop-up -->
 ![Inside Bubble Card Pop-up](images/bubble-popup.png)
 
+</br>
+
 ## Troubleshooting & Notes
 
-- **Values do not save after dragging:** Check the `input_text` helper under **Settings > Devices & services > Helpers** and verify **Maximum length** is set to `255`. A 24-element decimal array is roughly 110 to 130 characters long and will fail silently if the helper is capped at 100.
-- **Unassigned days show a greyed-out chart:** If today is not assigned to any schedule in the card editor, the card renders greyed out and read-only with a `No schedule for <Day>` pill until you assign that day to a schedule.
-- **Browser console check:** Open DevTools (`F12` > **Console**) and look for the blue `DAILY-CURVE-CARD v1.0.0` banner to confirm the card loaded and see which version your browser is running.
-- **Avoid duplicate copies:** If you switch from a manual test copy in `/config/www/community/Daily-Curve-Card/` to HACS, remove the manual resource entry under **Settings > Dashboards > Resources** and delete the manual folder first so Home Assistant does not load the script twice.
+- Values do not save after dragging: Check the `input_text` helper under **Settings > Devices & services > Helpers** and verify **Maximum length** is set to `255`. A 24-element decimal array is roughly 110 to 130 characters long and will fail silently if the helper is capped at 100.
+- Unassigned days show a greyed-out chart: If today is not assigned to any schedule in the card editor, the card renders greyed out and read-only with a `No schedule for <Day>` pill until you assign that day to a schedule.
 
-## Notes for Future Updates (GitHub & HACS)
+</br>
 
-When making changes to the card later:
+## Contact
 
-1. Edit `daily-curve-card.js` and bump `CARD_VERSION` at the top of the file (for example, `"1.0.1"`).
-2. Commit the change to the `main` branch of `Daily-Curve-Card`.
-3. On GitHub, go to **Releases > Draft a new release**, create a matching tag (`v1.0.1`), and publish it.
-4. HACS will detect the new release and prompt to update in Home Assistant, automatically busting the browser cache via its `?hacstag=...` URL parameter.
+If you have any questions, run into issues, or have suggestions, feel free to send an email to [contact@zeropoint.com.na](mailto:contact@zeropoint.com.na).
+
+</br>
 
 ## License
 
