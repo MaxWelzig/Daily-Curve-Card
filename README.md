@@ -29,9 +29,9 @@ Each schedule stores its 24 hourly values in a standard Home Assistant `input_te
 [17.5,17.5,17.5,17.5,18.5,23,25,25,21.5,18.5,17.5,17.5,17.5,17.5,18.5,20.5,23.5,25,25.5,25.5,24.5,20.5,17.5,17.5]
 ```
 
-Because the values live in normal `input_text` helpers, they survive Home Assistant restarts automatically and can be read from Home Assistant templates, automations, or Node-RED.
+Because the values live in normal `input_text` helpers, they survive Home Assistant restarts automatically and can be read from Home Assistant blueprints, automations, templates, or Node-RED.
 
-Important note about multiple schedules: Since Home Assistant's backend cannot read a dashboard card's configuration, the card only handles displaying and editing the right helper for each weekday. Your Home Assistant automation or Node-RED flow needs to match the same weekday grouping (examples are included below).
+Important note about multiple schedules: Since Home Assistant's backend cannot read a dashboard card's configuration, the card only handles displaying and editing the right helper for each weekday. Your Home Assistant blueprint, automation, or Node-RED flow needs to match the same weekday grouping.
 
 </br>
 
@@ -92,7 +92,7 @@ Everything can be configured through the visual editor, or directly in YAML if y
 
 ```yaml
 type: custom:daily-curve-card
-title: Living Room Heating
+title: Temperatures
 schedules:
   - entity: input_text.weekday_temperature_curve
     days:
@@ -108,7 +108,7 @@ schedules:
 min: 15
 max: 30
 step: 0.5
-unit: "°C"
+unit: °C
 accent_color: ""
 show_gradient: true
 highlight_current_hour: true
@@ -140,7 +140,48 @@ When setting `accent_color`, you can type any valid CSS color or one of these bu
 
 </br>
 
-## Reading Values in Automations
+## Blueprints (Recommended)
+
+The easiest way to connect your Daily-Curve-Card helpers to real devices is with the included Home Assistant blueprints. Once imported, you configure everything through Home Assistant's regular point-and-click automation GUI with no YAML required.
+
+Note: HACS only installs and updates `daily-curve-card.js`. Blueprints are imported separately using the import button or link below. More blueprints for things like lighting brightness and fan speeds are planned for the future.
+
+### Daily Heating/Cooling Curve Schedule
+(**daily_temperature_curve.yaml**)
+
+Applies hourly target temperatures from a Daily-Curve-Card `input_text` helper to one or more `climate` entities (such as radiator thermostats) on selected weekdays.
+
+[![Open your Home Assistant instance and show the blueprint import dialog with a specific blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMaxWelzig%2FDaily-Curve-Card%2Fblueprints%2Fdaily_temperature_curve.yaml)
+
+What it does:
+- Triggers at the start of every hour, 3 seconds after you finish dragging a point on the card, or when Home Assistant starts up.
+- Rounds the target temperature to your thermostat's configured step size (for example, `0.5` or `1.0` degrees).
+- Skips sending commands to thermostats that are already set to the target temperature, which avoids unnecessary wakeups on battery-powered devices.
+- Optionally leaves thermostats turned off if you manually switched them off.
+
+How to import and set it up:
+
+1. Click the **Import Blueprint** button above, or go to **Settings > Automations & scenes > Blueprints > Import Blueprint** and paste this URL:
+   ```text
+   https://github.com/MaxWelzig/Daily-Curve-Card/blueprints/daily_temperature_curve.yaml
+   ```
+2. Open **Daily Heating/Cooling Curve Schedule** from your Blueprints list to create an automation:
+   - Input Text Helper: Select the `input_text` helper for this schedule.
+   - Active Days: Select the weekdays this helper should control (matching your card setup, such as Mon - Fri).
+   - Thermostats: Select one or more `climate` entities to control.
+   - Temperature Step Size: Set the increment your thermostats support (default is `0.5`).
+   - Skip thermostats turned off: Keep enabled if manually turned-off thermostats should stay off.
+3. Click **Save** and give the automation a clear name (for example, `Heating - Weekdays`).
+4. If you have a second helper for other days (such as Sat & Sun), create a second automation from the same blueprint with the weekend helper and days selected.
+
+<!-- Screenshot: Blueprint configuration form in Home Assistant -->
+![Daily Temperature Curve Blueprint](images/blueprint-temperature.png)
+
+</br>
+
+## Reading Values in Automations (Manual & Node-RED)
+
+If you prefer writing your own YAML templates or using Node-RED instead of the blueprint above, you can read the `input_text` helpers directly.
 
 ### Home Assistant: Template Sensor
 
@@ -157,29 +198,6 @@ template:
         device_class: temperature
         state: >
           {% set raw = states('input_text.daily_temperature_curve') %}
-          {% if raw not in ['unknown', 'unavailable', ''] %}
-            {{ (raw | from_json)[now().hour] }}
-          {% else %}
-            18.0
-          {% endif %}
-```
-
-Weekday vs. Weekend schedules:
-
-In Jinja2, `now().weekday()` returns `0` for Monday through `6` for Sunday (so `5` is Saturday and `6` is Sunday).
-
-```yaml
-template:
-  - sensor:
-      - name: "Living Room Target Temperature"
-        unique_id: living_room_target_temperature
-        unit_of_measurement: "°C"
-        device_class: temperature
-        state: >
-          {% set entity = 'input_text.weekend_temperature_curve'
-             if now().weekday() >= 5
-             else 'input_text.weekday_temperature_curve' %}
-          {% set raw = states(entity) %}
           {% if raw not in ['unknown', 'unavailable', ''] %}
             {{ (raw | from_json)[now().hour] }}
           {% else %}
