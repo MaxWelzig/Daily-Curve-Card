@@ -151,7 +151,8 @@ Note: HACS only installs and updates `daily-curve-card.js`. Blueprints are impor
 
 Applies hourly target temperatures from a Daily-Curve-Card `input_text` helper to one or more `climate` entities (such as radiator thermostats) on selected weekdays.
 
-[![Open your Home Assistant instance and show the blueprint import dialog with a specific blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMaxWelzig%2FDaily-Curve-Card%2Fblueprints%2Fdaily_temperature_curve.yaml)
+[![Open your Home Assistant instance and show the blueprint import dialog with a specific blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMaxWelzig%2FDaily-Curve-Card%2Fblob%2Fmain%2Fblueprints%2Fdaily_temperature_curve.yaml)
+
 
 What it does:
 - Triggers at the start of every hour, 3 seconds after you finish dragging a point on the card, or when Home Assistant starts up.
@@ -163,7 +164,7 @@ How to import and set it up:
 
 1. Click the **Import Blueprint** button above, or go to **Settings > Automations & scenes > Blueprints > Import Blueprint** and paste this URL:
    ```text
-   https://github.com/MaxWelzig/Daily-Curve-Card/blueprints/daily_temperature_curve.yaml
+   https://github.com/MaxWelzig/Daily-Curve-Card/blob/main/blueprints/daily_temperature_curve.yaml
    ```
 2. Open **Daily Heating/Cooling Curve Schedule** from your Blueprints list to create an automation:
    - Input Text Helper: Select the `input_text` helper for this schedule.
